@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Women Safety Platform</title>
+    <style>
+        body{font-family:Arial;transition:0.5s;}
+        .dark{background:#121212;color:white;}
+        .light{background:#f5f5f5;color:black;}
+        nav{padding:15px;background:#6a11cb;color:white;}
+        button{padding:10px;margin:5px;}
+        .card{padding:20px;margin:10px;border-radius:10px;background:#eee;}
+        .dark .card{background:#1f1f1f;}
+    </style>
+</head>
+<body class="light" id="body">
+
+    <nav>
+        Women Safety Platform
+        <button onclick="toggleTheme()">Dark/Light</button>
+        <a href="/logout">Logout</a>
+    </nav>
+
+    <h2>Emergency Contact</h2>
+    <select onchange="showEmergency(this.value)">
+        <option value="">Select Country</option>
+        <option value="India">India</option>
+        <option value="USA">USA</option>
+        <option value="UK">UK</option>
+        <option value="Canada">Canada</option>
+        <option value="Australia">Australia</option>
+    </select>
+    <h3 id="emergency"></h3>
+
+    <h2>Submit Report</h2>
+    <form method="POST" action="/report">
+        <textarea name="description" placeholder="Describe incident" required></textarea><br>
+        <input name="location" placeholder="Location" required><br>
+        <button type="submit">Submit</button>
+    </form>
+
+    <h2>Live Chat Support</h2>
+    <input id="msg" placeholder="Type a message...">
+    <button onclick="sendMsg()">Send</button>
+    <div id="chat"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        socket.on('message', function(msg){
+            document.getElementById("chat").innerHTML += "<p>"+msg+"</p>";
+        });
+
+        function sendMsg(){
+            let msgInput = document.getElementById("msg");
+            if(msgInput.value.trim() !== "") {
+                socket.send(msgInput.value);
+                msgInput.value = "";
+            }
+        }
+
+        function toggleTheme(){
+            let body=document.getElementById("body");
+            body.classList.toggle("dark");
+            body.classList.toggle("light");
+        }
+
+        function showEmergency(country){
+            const numbers = {{ emergency_numbers | tojson }};
+            document.getElementById("emergency").innerText =
+                country ? "Emergency Number: " + numbers[country] : "";
+        }
+    </script>
+
+    <h2>Reports</h2>
+    {% for r in reports %}
+        <div class='card'>
+            <b>{{ r.location }}</b>
+            <p>{{ r.description }}</p>
+        </div>
+    {% else %}
+        <p>No reports submitted yet.</p>
+    {% endfor %}
+
+</body>
+</html>
